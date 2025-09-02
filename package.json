@@ -6,14 +6,27 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check-config": "node scripts/checkFirebaseConfig.mjs",
+    "init-data": "node scripts/createInitialData.mjs",
+    "firebase:login": "firebase login",
+    "firebase:init": "firebase init",
+    "firebase:deploy": "npm run build && firebase deploy",
+    "firebase:deploy:rules": "firebase deploy --only firestore:rules",
+    "firebase:deploy:indexes": "firebase deploy --only firestore:indexes",
+    "firebase:deploy:functions": "cd functions && npm run deploy",
+    "firebase:emulators": "firebase emulators:start",
+    "setup": "npm run check-config && npm run init-data"
   },
   "dependencies": {
+    "firebase": "^12.2.1",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react-dom": "^19.1.1",
+    "react-firebase-hooks": "^5.1.1"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
+    "dotenv": "^17.2.1",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
   }
