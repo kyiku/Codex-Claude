@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shift Scheduler Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: {
+                DEFAULT: '#0284c7', // sky-600
+                light: '#03a9f4',   // light-blue-500
+                dark: '#01579b'    // light-blue-800
+              },
+              secondary: {
+                DEFAULT: '#475569', // slate-600
+                light: '#64748b',   // slate-500
+                dark: '#334155'    // slate-700
+              },
+              accent: '#f59e0b',    // amber-500
+              status_approved: '#10b981', // emerald-500
+              status_pending: '#f59e0b',  // amber-500
+              status_rejected: '#ef4444', // red-500
+            }
+          }
+        }
+      }
+    </script>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.1.1/",
+    "react": "https://aistudiocdn.com/react@^19.1.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.1.1/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-slate-100">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
