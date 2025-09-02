@@ -1,0 +1,113 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    function hasRole(role) {
+      return isAuthenticated() && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+    
+    // Users collection
+    match /users/{userId} {
+      // Users can read their own document, admins can read all
+      allow read: if isOwner(userId) || isAdmin();
+      
+      // Only the authentication system can create users (handled by Cloud Functions or Admin SDK)
+      allow create: if false;
+      
+      // Users can update their own profile (except role), admins can update all
+      allow update: if (isOwner(userId) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role'])) 
+                    || isAdmin();
+      
+      // Only admins can delete users
+      allow delete: if isAdmin();
+    }
+    
+    // User profiles (public information)
+    match /userProfiles/{userId} {
+      // Anyone authenticated can read profiles
+      allow read: if isAuthenticated();
+      
+      // Only admins can create/update/delete profiles
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // Shifts collection
+    match /shifts/{shiftId} {
+      // Users can read their own shifts, admins can read all
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+      
+      // Users can create their own shifts (pending status)
+      allow create: if isAuthenticated() && 
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'PENDING';
+      
+      // Only admins can update any shift
+      // Users can update their own pending shifts (to cancel)
+      allow update: if isAdmin() || 
+        (isOwner(resource.data.userId) && 
+         resource.data.status == 'PENDING' &&
+         request.resource.data.status == 'CANCELLED');
+      
+      // Users can delete their own pending shifts, admins can delete any
+      allow delete: if (isOwner(resource.data.userId) && resource.data.status == 'PENDING') 
+                    || isAdmin();
+    }
+    
+    // Posts collection
+    match /posts/{postId} {
+      // All authenticated users can read posts
+      allow read: if isAuthenticated();
+      
+      // All authenticated users can create posts
+      allow create: if isAuthenticated() && 
+        request.resource.data.authorId == request.auth.uid;
+      
+      // Users can update their own posts, admins can update all
+      allow update: if isOwner(resource.data.authorId) || isAdmin();
+      
+      // Users can delete their own posts, admins can delete all
+      allow delete: if isOwner(resource.data.authorId) || isAdmin();
+      
+      // Replies subcollection
+      match /replies/{replyId} {
+        // All authenticated users can read replies
+        allow read: if isAuthenticated();
+        
+        // All authenticated users can create replies
+        allow create: if isAuthenticated() && 
+          request.resource.data.authorId == request.auth.uid;
+        
+        // Users can update their own replies, admins can update all
+        allow update: if isOwner(resource.data.authorId) || isAdmin();
+        
+        // Users can delete their own replies, admins can delete all
+        allow delete: if isOwner(resource.data.authorId) || isAdmin();
+      }
+    }
+    
+    // Admin-only collections
+    match /settings/{document=**} {
+      allow read, write: if isAdmin();
+    }
+    
+    // Deny all other access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,33 +1,35 @@
 
-import React, { useState, useMemo, useCallback } from 'react';
-import { User } from './types';
-import { AuthContext } from './contexts/AuthContext';
+import React from 'react';
+import { FirebaseAuthProvider, useAuth } from './src/contexts/FirebaseAuthContext';
 import LoginPage from './components/LoginPage';
 import Dashboard from './components/Dashboard';
 
-const App: React.FC = () => {
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+const AppContent: React.FC = () => {
+  const { user, loading } = useAuth();
 
-  const login = useCallback((user: User) => {
-    setCurrentUser(user);
-  }, []);
-
-  const logout = useCallback(() => {
-    setCurrentUser(null);
-  }, []);
-
-  const authContextValue = useMemo(() => ({
-    user: currentUser,
-    login,
-    logout,
-  }), [currentUser, login, logout]);
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+          <p className="mt-4 text-slate-600">読み込み中...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <AuthContext.Provider value={authContextValue}>
-      <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
-        {currentUser ? <Dashboard /> : <LoginPage />}
-      </div>
-    </AuthContext.Provider>
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
+      {user ? <Dashboard /> : <LoginPage />}
+    </div>
+  );
+};
+
+const App: React.FC = () => {
+  return (
+    <FirebaseAuthProvider>
+      <AppContent />
+    </FirebaseAuthProvider>
   );
 };
 

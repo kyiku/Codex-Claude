@@ -1,5 +1,5 @@
-import React, { useContext } from 'react';
-import { AuthContext } from '../contexts/AuthContext';
+import React from 'react';
+import { useAuth } from '../src/contexts/FirebaseAuthContext';
 import { View } from '../types';
 import { HomeIcon, CalendarIcon, ClipboardListIcon, LogoutIcon, UsersGroupIcon } from './Icons';
 
@@ -9,7 +9,7 @@ interface HeaderProps {
 }
 
 const Header: React.FC<HeaderProps> = ({ currentView, setCurrentView }) => {
-  const { user, logout } = useContext(AuthContext);
+  const { user, logout } = useAuth();
 
   const navItemClasses = (view: View) =>
     `flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors duration-200 ${

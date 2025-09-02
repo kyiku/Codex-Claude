@@ -1,30 +1,32 @@
-import React, { useState, useContext, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { View, User } from '../types';
 import Header from './Header';
 import CalendarView from './CalendarView';
 import BoardView from './BoardView';
 import HomeView from './HomeView';
 import MatrixView from './MatrixView';
-import { AuthContext } from '../contexts/AuthContext';
+import { useAuth } from '../src/contexts/FirebaseAuthContext';
 import { UserContext } from '../contexts/UserContext';
-import { api } from '../services/api';
+import { UserService } from '../src/services/user.service';
 
 
 const Dashboard: React.FC = () => {
-  const { user } = useContext(AuthContext);
+  const { user } = useAuth();
   const [currentView, setCurrentView] = useState<View>('home');
   const [users, setUsers] = useState<User[]>([]);
 
   useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const allUsers = await api.getAllUsers();
-        setUsers(allUsers);
-      } catch (error) {
-        console.error("Failed to fetch users:", error);
-      }
-    };
-    fetchUsers();
+    // Subscribe to real-time user updates
+    const unsubscribe = UserService.subscribeToUsers((updatedUsers) => {
+      setUsers(updatedUsers);
+    });
+
+    // Initial fetch
+    UserService.getAllUsers()
+      .then(setUsers)
+      .catch(error => console.error("Failed to fetch users:", error));
+
+    return () => unsubscribe();
   }, []);
 
   const userContextValue = useMemo(() => ({ users, setUsers }), [users]);
